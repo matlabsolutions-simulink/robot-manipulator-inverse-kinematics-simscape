@@ -29,3 +29,25 @@ Explore Simscape Multibody robotics models at https://www.matlabsolutions.com/pr
 
 ---
 
+### Q: How to generate jerk-free cubic and quintic joint trajectories for a robotic manipulator in MATLAB?
+
+**Verified Technical Solution:**
+
+Step-commanding joint angles causes actuator torque spikes and mechanical resonance in Simscape Multibody arms. Smooth polynomial trajectories eliminate discontinuous velocity and acceleration:
+
+1. **Quintic Polynomial Trajectory (Zero Velocity & Acceleration Endpoints):**
+   Use MATLAB's built-in `quinticpolytraj` (Robotics System Toolbox) to enforce $C^2$ continuity:
+   ```matlab
+   waypoints = [0 pi/4 pi/2; 0 -pi/6 -pi/3; 0 pi/3 pi/6];
+   tpts = [0 2 5];
+   tvec = 0:0.01:5;
+   [q, qd, qdd] = quinticpolytraj(waypoints, tpts, tvec);
+   ```
+
+2. **Verification:**
+   Confirm joint velocities `qd` and accelerations `qdd` stay within actuator torque limits before feeding into a Simscape Multibody `Revolute Joint` motion input (enable `2nd-order filtering` for input derivatives).
+
+Explore Simscape Multibody robotics models at https://www.matlabsolutions.com/projects/robotics-simulation.php.
+
+---
+
